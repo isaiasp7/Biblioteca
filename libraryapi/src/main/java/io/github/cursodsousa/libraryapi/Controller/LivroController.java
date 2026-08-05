@@ -30,12 +30,10 @@ public class LivroController {
     }
 
     @PostMapping
-    public ResponseEntity<Livro> criar(@RequestBody Livro livro) {
-        Livro livroSalvo = livroServ.newBook(livro);
-
+    public ResponseEntity<LivroDTO> criar(@RequestBody Livro livro) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(livroSalvo);
+                .body(livroServ.newBook(livro));
     }
 
 }

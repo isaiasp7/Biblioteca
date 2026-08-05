@@ -33,8 +33,8 @@ public class LivroService {
     public GeneroLivro[] categorias() {
         return GeneroLivro.values();
     }
-    public Livro newBook(Livro livro) {
-        return livroRepos.save(livro);
+    public LivroDTO newBook(Livro livro) {
+        return new LivroDTO(livroRepos.save(livro));
     }
 
 }

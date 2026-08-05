@@ -14,7 +14,7 @@ import java.util.UUID;
 @Setter
 public class LivroDTO {
     private String titulo;
-    private Autor autor;
+    private String autor;
     private LocalDate dataPublicacao;
     private BigDecimal preco;
     private GeneroLivro genero;
@@ -24,13 +24,13 @@ public class LivroDTO {
         this.genero = genero;
         this.preco = preco;
         this.dataPublicacao = dataPublicacao;
-        this.autor = autor;
+        this.autor = autor.getNome();
         this.titulo = titulo;
     }
 
     public LivroDTO(Livro livro) {
         this.titulo = livro.getTitulo();
-        this.autor = livro.getAutor();
+        this.autor = livro.getAutor().getNome();
         this.dataPublicacao = livro.getDataPublicacao();
         this.preco = livro.getPreco();
         this.genero = livro.getGenero();
