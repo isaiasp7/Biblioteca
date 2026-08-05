@@ -1,0 +1,251 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerenciamento do acervo da biblioteca">
+    <title>Biblioteca | Acervo</title>
+    <link rel="stylesheet" href="./bibli.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <a class="brand" href="#acervo" aria-label="Biblioteca - início">
+                <span class="brand-mark" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                </span>
+                <span class="brand-copy">
+                    <strong>Biblioteca</strong>
+                    <small>Acervo digital</small>
+                </span>
+            </a>
+
+            <label class="header-search" for="searchInput">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+                <input id="searchInput" type="search" autocomplete="off" placeholder="Pesquisar por título">
+                <kbd>Ctrl K</kbd>
+            </label>
+
+            <div class="header-actions">
+                <button class="button button-primary" id="newBookButton" type="button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+                    <span>Novo livro</span>
+                </button>
+                <div class="user-slot" aria-label="Área reservada para o usuário">
+                    <span class="user-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                    </span>
+                    <span class="user-copy">
+                        <small>Usuário</small>
+                        <strong>Visitante</strong>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="acervo" class="page-shell">
+        <section class="intro" aria-labelledby="pageTitle">
+            <div class="intro-copy">
+                <p class="eyebrow">Catálogo da biblioteca</p>
+                <h1 id="pageTitle">Livros para descobrir, organizar e compartilhar.</h1>
+                <p>Consulte o acervo, encontre títulos rapidamente e mantenha os registros em um só lugar.</p>
+            </div>
+
+            <div class="collection-summary" aria-label="Resumo do acervo">
+                <div>
+                    <span id="totalBooks">0</span>
+                    <small>livros cadastrados</small>
+                </div>
+                <span class="summary-decoration" aria-hidden="true">B</span>
+            </div>
+        </section>
+
+        <section class="catalog-section" aria-labelledby="catalogTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Coleção</p>
+                    <h2 id="catalogTitle">Acervo</h2>
+                </div>
+                <p id="resultCount" class="result-count" aria-live="polite">Carregando livros...</p>
+            </div>
+
+            <div class="catalog-toolbar">
+                <label class="category-control" for="categoryFilter">
+                    <span>Categoria</span>
+                    <select id="categoryFilter">
+                        <option value="">Todas as categorias</option>
+                    </select>
+                </label>
+                <button class="button button-secondary mobile-new-book" id="mobileNewBookButton" type="button">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>
+                    Novo livro
+                </button>
+            </div>
+
+            <div id="apiError" class="message message-error" role="alert" hidden>
+                <div>
+                    <strong>Não foi possível carregar o acervo.</strong>
+                    <p id="apiErrorText">Verifique se a API está em execução.</p>
+                </div>
+                <button id="retryButton" class="button button-dark" type="button">Tentar novamente</button>
+            </div>
+
+            <div id="loadingState" class="book-grid loading-grid" aria-label="Carregando livros">
+                <div class="book-skeleton"></div>
+                <div class="book-skeleton"></div>
+                <div class="book-skeleton"></div>
+                <div class="book-skeleton"></div>
+            </div>
+
+            <div id="bookGrid" class="book-grid" aria-live="polite" hidden></div>
+
+            <div id="emptyState" class="empty-state" hidden>
+                <span class="empty-symbol" aria-hidden="true">B</span>
+                <h3>Nenhum livro encontrado</h3>
+                <p id="emptyMessage">Tente pesquisar por outro título ou alterar a categoria.</p>
+                <button id="clearFiltersButton" class="button button-secondary" type="button">Limpar filtros</button>
+            </div>
+        </section>
+    </main>
+
+    <dialog id="detailsDialog" class="dialog details-dialog" aria-labelledby="detailsTitle">
+        <div class="dialog-header">
+            <div>
+                <p class="eyebrow">Detalhes do livro</p>
+                <h2 id="detailsTitle">Livro</h2>
+            </div>
+            <button class="icon-button" type="button" data-close-dialog="detailsDialog" aria-label="Fechar detalhes" title="Fechar">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <div class="details-layout">
+            <div id="detailsCover" class="details-cover" aria-hidden="true"><span>B</span></div>
+            <div class="details-content">
+                <dl class="details-list">
+                    <div><dt>Autor</dt><dd id="detailsAuthor">Não informado</dd></div>
+                    <div><dt>Categoria</dt><dd id="detailsCategory">Não informada</dd></div>
+                    <div><dt>ISBN</dt><dd id="detailsIsbn">Não informado</dd></div>
+                    <div><dt>Publicação</dt><dd id="detailsDate">Não informada</dd></div>
+                    <div><dt>Preço</dt><dd id="detailsPrice">Não informado</dd></div>
+                    <div><dt>Identificador</dt><dd id="detailsId">Não informado</dd></div>
+                </dl>
+                <div id="futureStatusArea" class="future-status" hidden>
+                    <span>Status</span>
+                    <strong id="detailsStatus"></strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="dialog-actions">
+            <button id="deleteFromDetailsButton" class="button button-danger-ghost" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"></path></svg>
+                Excluir
+            </button>
+            <button id="editFromDetailsButton" class="button button-dark" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+                Editar livro
+            </button>
+        </div>
+    </dialog>
+
+    <dialog id="formDialog" class="dialog form-dialog" aria-labelledby="formTitle">
+        <form id="bookForm" novalidate>
+            <div class="dialog-header">
+                <div>
+                    <p id="formEyebrow" class="eyebrow">Novo registro</p>
+                    <h2 id="formTitle">Cadastrar livro</h2>
+                </div>
+                <button class="icon-button" type="button" data-close-dialog="formDialog" aria-label="Fechar formulário" title="Fechar">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div id="formError" class="message message-error compact" role="alert" hidden>
+                <p id="formErrorText"></p>
+            </div>
+
+            <div class="form-grid">
+                <label class="field field-wide" for="titleInput">
+                    <span>Título</span>
+                    <input id="titleInput" name="titulo" type="text" maxlength="120" required placeholder="Ex.: Dom Casmurro">
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field" for="authorInput">
+                    <span>Autor</span>
+                    <select id="authorInput" name="autorId" required>
+                        <option value="">Selecione um autor</option>
+                    </select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field" for="categoryInput">
+                    <span>Categoria</span>
+                    <select id="categoryInput" name="genero" required>
+                        <option value="">Selecione uma categoria</option>
+                    </select>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field" for="isbnInput">
+                    <span>ISBN</span>
+                    <input id="isbnInput" name="isbn" type="text" maxlength="20" required placeholder="9788535902819">
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field" for="publicationDateInput">
+                    <span>Data de publicação</span>
+                    <input id="publicationDateInput" name="dataPublicacao" type="date" required>
+                    <small class="field-error"></small>
+                </label>
+
+                <label class="field field-wide" for="priceInput">
+                    <span>Preço</span>
+                    <div class="money-input">
+                        <span>R$</span>
+                        <input id="priceInput" name="preco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
+                    </div>
+                    <small class="field-error"></small>
+                </label>
+            </div>
+
+            <div class="form-note">
+                <strong>Sobre os dados</strong>
+                <p>Os campos seguem a entidade Livro existente. O backend ainda precisa disponibilizar os endpoints de gravação.</p>
+            </div>
+
+            <div class="dialog-actions">
+                <button class="button button-secondary" type="button" data-close-dialog="formDialog">Cancelar</button>
+                <button id="formSubmitButton" class="button button-primary" type="submit">
+                    <span id="formSubmitText">Cadastrar livro</span>
+                    <span class="button-loader" aria-hidden="true"></span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="deleteDialog" class="dialog delete-dialog" aria-labelledby="deleteTitle">
+        <div class="delete-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"></path></svg>
+        </div>
+        <h2 id="deleteTitle">Excluir este livro?</h2>
+        <p>O registro <strong id="deleteBookName"></strong> será removido. Esta ação não poderá ser desfeita.</p>
+        <div id="deleteError" class="message message-error compact" role="alert" hidden><p id="deleteErrorText"></p></div>
+        <div class="dialog-actions">
+            <button class="button button-secondary" type="button" data-close-dialog="deleteDialog">Cancelar</button>
+            <button id="confirmDeleteButton" class="button button-danger" type="button">
+                <span>Excluir livro</span>
+                <span class="button-loader" aria-hidden="true"></span>
+            </button>
+        </div>
+    </dialog>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./bibli.js"></script>
+</body>
+</html>
+
+
