@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16.3
+    container_name: libraryDB
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    networks:
+      - library-network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin4
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+
+    ports:
+      - "15432:80"
+
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+
+    networks:
+      - library-network
+
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
+    external: true
+    name: 69a8b0697ecc4cac802244bb3d797421c887c19d9cc7c870061c863aea81dcf5
+
+  pgadmin_data:
+    external: true
+    name: 4dd04320e53a07f9919675f3be8f32777e5b0848cb48463b6df83791ae05af09
+
+networks:
+  library-network:
+    external: true

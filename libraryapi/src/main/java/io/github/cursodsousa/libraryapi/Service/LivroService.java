@@ -27,11 +27,14 @@ public class LivroService {
     }
     public List<LivroDTO> findAll() {
         List<LivroDTO> livros = new ArrayList<>();
-        livroRepos.findAll().forEach(book->livros.add(LivroDTO.conversorLivroDTO(book)));
+        livroRepos.findAll().forEach(book->livros.add(new LivroDTO(book)));
         return livros;
     }
     public GeneroLivro[] categorias() {
         return GeneroLivro.values();
     }
-    public
+    public Livro newBook(Livro livro) {
+        return livroRepos.save(livro);
+    }
+
 }

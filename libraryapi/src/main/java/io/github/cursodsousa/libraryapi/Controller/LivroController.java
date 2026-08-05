@@ -1,9 +1,11 @@
 package io.github.cursodsousa.libraryapi.Controller;
 
 import io.github.cursodsousa.libraryapi.DTO.LivroDTO;
+import io.github.cursodsousa.libraryapi.Model.Livro;
 import io.github.cursodsousa.libraryapi.Service.LivroService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,9 +29,13 @@ public class LivroController {
         return ResponseEntity.ok(livroServ.categorias());
     }
 
-    @PostMapping()
-    public ResponseEntity<?> addLivro(@RequestBody LivroDTO livroDTO){
-        return ResponseEntity.ok()
+    @PostMapping
+    public ResponseEntity<Livro> criar(@RequestBody Livro livro) {
+        Livro livroSalvo = livroServ.newBook(livro);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(livroSalvo);
     }
 
 }
