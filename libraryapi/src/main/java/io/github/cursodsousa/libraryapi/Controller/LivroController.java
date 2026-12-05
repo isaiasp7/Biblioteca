@@ -12,13 +12,21 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("Book")
+@RequestMapping("/Book")
 public class LivroController {
     @Autowired
     private LivroService livroServ;
 
     @GetMapping()
     public ResponseEntity<?> search(
+            @RequestParam(required = false) String nomeLivro){
+
+        return ResponseEntity.ok( livroServ.searchLivros(nomeLivro));
+
+    }
+
+    @GetMapping("/detalhes")//validar
+    public ResponseEntity<?> especificationBook(
             @RequestParam(required = false) String nomeLivro){
 
         return ResponseEntity.ok( livroServ.searchLivros(nomeLivro));
